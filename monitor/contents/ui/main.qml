@@ -13,6 +13,9 @@ PlasmoidItem {
 
     readonly property var cfg: Plasmoid.configuration
     property NeonPalette pal: NeonPalette { cfg: Plasmoid.configuration }
+    FullScreenWatch { id: fsWatch }
+    // false while a window is full screen: animations snap instead of repainting every frame
+    readonly property bool live: !fsWatch.fullScreen
 
     readonly property string gpu: "gpu/gpu" + cfg.gpuIndex + "/"
     readonly property bool showGpu: cfg.showGpu
@@ -27,17 +30,17 @@ PlasmoidItem {
         return Math.min(100, Math.max(25, Math.ceil(peak * 1.25 / 25) * 25))
     }
     property real scaleMax: scaleTarget
-    Behavior on scaleMax { NumberAnimation { duration: 1200; easing.type: Easing.InOutCubic } }
+    Behavior on scaleMax { enabled: root.live; NumberAnimation { duration: 1200; easing.type: Easing.InOutCubic } }
 
     // eased copies of the slow sensors, so the numbers glide instead of jumping
     property real cpuTempS: num(cpuTemp.value)
     property real gpuTempS: num(gpuTemp.value)
     property real cpuFreqS: num(cpuFreq.value)
     property real gpuFreqS: num(gpuFreq.value)
-    Behavior on cpuTempS { NumberAnimation { duration: 1800; easing.type: Easing.InOutSine } }
-    Behavior on gpuTempS { NumberAnimation { duration: 1800; easing.type: Easing.InOutSine } }
-    Behavior on cpuFreqS { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
-    Behavior on gpuFreqS { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+    Behavior on cpuTempS { enabled: root.live; NumberAnimation { duration: 1800; easing.type: Easing.InOutSine } }
+    Behavior on gpuTempS { enabled: root.live; NumberAnimation { duration: 1800; easing.type: Easing.InOutSine } }
+    Behavior on cpuFreqS { enabled: root.live; NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+    Behavior on gpuFreqS { enabled: root.live; NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
 
     Sensors.Sensor { id: cpuUsage;  sensorId: "cpu/all/usage";              updateRateLimit: 1000 }
     Sensors.Sensor { id: cpuTemp;   sensorId: "cpu/all/averageTemperature"; updateRateLimit: 2000 }
@@ -118,7 +121,7 @@ PlasmoidItem {
                     spacing: 6 * full.s
                     Ring {
                         Layout.fillWidth: true; Layout.fillHeight: true
-                        label: "CPU"; accent: pal.accent
+                        label: "CPU"; accent: pal.accent; live: root.live
                         showTemp: root.cfg.cpuShowTemp
                         onToggled: Plasmoid.configuration.cpuShowTemp = !Plasmoid.configuration.cpuShowTemp
                         value: showTemp ? root.cpuTempS : root.num(cpuUsage.value)
@@ -127,7 +130,7 @@ PlasmoidItem {
                     Ring {
                         visible: root.showGpu
                         Layout.fillWidth: true; Layout.fillHeight: true
-                        label: "GPU"; accent: pal.accent2
+                        label: "GPU"; accent: pal.accent2; live: root.live
                         showTemp: root.cfg.gpuShowTemp
                         onToggled: Plasmoid.configuration.gpuShowTemp = !Plasmoid.configuration.gpuShowTemp
                         value: showTemp ? root.gpuTempS : root.num(gpuUsage.value)
@@ -160,7 +163,8 @@ PlasmoidItem {
                         Layout.fillHeight: true
                         Layout.minimumHeight: 40 * full.s
                         // ~30 fps: scroll between samples so the graph glides instead of jumping
-                        Timer { interval: 33; repeat: true; running: spark.visible; onTriggered: spark.requestPaint() }
+                        // paused while any window is full screen (a game on another output included)
+                        Timer { interval: 33; repeat: true; running: spark.visible && !fsWatch.fullScreen; onTriggered: spark.requestPaint() }
                         onPaint: {
                             const ctx = getContext("2d")
                             ctx.reset()
@@ -176,6 +180,7 @@ PlasmoidItem {
                                     ctx.quadraticCurveTo(pts[i].x, pts[i].y, (pts[i].x + pts[i + 1].x) / 2, (pts[i].y + pts[i + 1].y) / 2)
                                 ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y)
                             }
+                            let glow = null   // colour of the previous line (see the area tint below)
                             function line(arr, color, w, area) {
                                 const n = arr.length
                                 if (n < 3) return
@@ -185,20 +190,29 @@ PlasmoidItem {
                                     pts.push({ x: width - (age - 1 + phase) * step,
                                                y: height - pad - Math.min(arr[i], max) / max * (height - 2 * pad) })
                                 }
-                                if (area) {   // soft gradient under the line
+                                function area_(c) {
                                     trace(pts)
                                     ctx.lineTo(pts[n - 1].x, height); ctx.lineTo(pts[0].x, height); ctx.closePath()
                                     const g = ctx.createLinearGradient(0, 0, 0, height)
-                                    g.addColorStop(0, Qt.rgba(color.r, color.g, color.b, 0.22))
-                                    g.addColorStop(1, Qt.rgba(color.r, color.g, color.b, 0.0))
+                                    g.addColorStop(0, Qt.rgba(c.r, c.g, c.b, 0.22))
+                                    g.addColorStop(1, Qt.rgba(c.r, c.g, c.b, 0.0))
                                     ctx.fillStyle = g; ctx.fill()
                                 }
+                                if (area) {   // soft gradient under the line
+                                    // the former shadowColor of the previous line tinted this area: keep that look
+                                    if (glow) area_(glow)
+                                    area_(color)
+                                }
+                                // neon glow as layered translucent strokes: looks like shadowBlur 6,
+                                // ~15x cheaper (shadowBlur blurs a raster copy on every repaint)
                                 trace(pts)
-                                ctx.strokeStyle = color; ctx.lineWidth = w
-                                ctx.shadowColor = color; ctx.shadowBlur = 6
                                 ctx.lineJoin = "round"; ctx.lineCap = "round"
+                                for (const [lw, al] of [[w + 11, 0.025], [w + 8.5, 0.035], [w + 6, 0.05], [w + 4, 0.07], [w + 2, 0.1]]) {
+                                    ctx.strokeStyle = Qt.rgba(color.r, color.g, color.b, al); ctx.lineWidth = lw; ctx.stroke()
+                                }
+                                ctx.strokeStyle = color; ctx.lineWidth = w
                                 ctx.stroke()
-                                ctx.shadowBlur = 0
+                                glow = color
                             }
                             if (root.showGpu) line(root.gpuHistory, pal.accent2, 1.2)
                             line(root.cpuHistory, pal.accent, 1.4, true)
@@ -223,6 +237,7 @@ PlasmoidItem {
         id: ring
         property string label
         property color accent
+        property bool live: true
         property real value
         property string detail
         // click the ring: switch the big number between usage and temperature
@@ -232,7 +247,7 @@ PlasmoidItem {
         TapHandler { onTapped: ring.toggled() }
         // eased copy of the sensor value: glides between 1 s samples
         property real shown: value
-        Behavior on shown { NumberAnimation { duration: 950; easing.type: Easing.OutCubic } }
+        Behavior on shown { enabled: ring.live; NumberAnimation { duration: 950; easing.type: Easing.OutCubic } }
         onShownChanged: arc.requestPaint()
         onAccentChanged: arc.requestPaint()
         Canvas {
@@ -250,9 +265,14 @@ PlasmoidItem {
                 ctx.beginPath(); ctx.arc(cx, cy, r, start, start + sweep); ctx.stroke()
                 const frac = Math.max(0, Math.min(1, ring.shown / 100))
                 if (frac > 0.003) {
-                    ctx.strokeStyle = ring.accent
-                    ctx.shadowColor = ring.accent; ctx.shadowBlur = 8
-                    ctx.beginPath(); ctx.arc(cx, cy, r, start, start + sweep * frac); ctx.stroke()
+                    // neon glow as layered translucent strokes: matches shadowBlur 8, without
+                    // blurring a raster copy on every frame of the value animation
+                    const c = ring.accent
+                    ctx.beginPath(); ctx.arc(cx, cy, r, start, start + sweep * frac)
+                    for (const [w, al] of [[lw + 16, 0.025], [lw + 13, 0.035], [lw + 10, 0.05], [lw + 7, 0.07], [lw + 4, 0.1], [lw + 2, 0.12]]) {
+                        ctx.strokeStyle = Qt.rgba(c.r, c.g, c.b, al); ctx.lineWidth = w; ctx.stroke()
+                    }
+                    ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.stroke()
                 }
             }
         }
