@@ -1,0 +1,10 @@
+    <group name="General">
+        <!-- ids of devices the user chose not to show in the panel -->
+        <entry name="hiddenDevices" type="StringList"><default></default></entry>
+        <!-- every device seen so far, JSON {id: {name, kind}}: lets the settings list them while off -->
+        <entry name="knownDevices" type="String"><default>{}</default></entry>
+        <entry name="showNewDevices" type="Bool"><default>true</default></entry>
+        <entry name="lowThreshold" type="Int"><default>20</default></entry>
+        <entry name="interval" type="Int"><default>60</default></entry>
+        <entry name="showPercent" type="Bool"><default>false</default></entry>
+    </group>

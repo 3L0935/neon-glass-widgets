@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "3L0_", "Email": "46246017+3L0935@users.noreply.github.com" }],
+        "Category": "System Information",
+        "Description": "Battery rings for the mouse, headset, controllers and any other wireless device that reports its battery",
+        "Icon": "battery-good",
+        "Id": "org.neonglass.batteries",
+        "License": "MIT",
+        "Name": "Neon Glass Batteries",
+        "Version": "1.0.0",
+        "Website": "https://github.com/3L0935/neon-glass-widgets"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPackageStructure": "Plasma/Applet"
+}

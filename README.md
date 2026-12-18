@@ -1,6 +1,6 @@
 # Neon Glass widgets
 
-Three KDE Plasma 6 widgets with a dark glass look and thin neon accents. They pair with the [NeonGlass icon theme](https://github.com/3L0935/neon-glass-icons). Every color, the fonts and the glass are configurable from the widget settings, no code to edit.
+Four KDE Plasma 6 widgets with a dark glass look and thin neon accents. They pair with the [NeonGlass icon theme](https://github.com/3L0935/neon-glass-icons). Every color, the fonts and the glass are configurable from the widget settings, no code to edit.
 
 | Neon Glass Monitor | Neon Glass Player |
 |---|---|
@@ -8,9 +8,12 @@ Three KDE Plasma 6 widgets with a dark glass look and thin neon accents. They pa
 
 ![Neon Glass Clock](screenshots/clock.png)
 
+![Neon Glass Batteries](screenshots/batteries.png)
+
 - **Neon Glass Monitor**: CPU and GPU usage rings (temperature and clock speed), a smooth load-history graph, RAM and VRAM bars. Click a ring to show its temperature instead of its usage.
 - **Neon Glass Player**: a now-playing card for any MPRIS player: music apps, browsers, Spotify, Tauon, mpv… The taskbar version shows the cover, the title, a thin progress line and the transport buttons, and opens the card on click.
 - **Neon Glass Clock**: the sun's path over the day (sunrise and sunset computed from your latitude and longitude, no internet needed), the time, a seconds strip and world times. Click the time to switch between 24 h and 12 h, click the date to open the month calendar.
+- **Neon Glass Batteries** (panel): one small ring per wireless device (mouse, keyboard, headset, controllers…), colored by level, with a bolt while charging. Nothing is tied to a model: it shows whatever reports a battery, so a new headset or controller just appears. Click it for the details of every device and to show or hide each one.
 
 ## Install
 
@@ -49,6 +52,17 @@ Right click a widget → **Configure…**
 - Date language (empty = system), date format (Qt format such as `ddd, MMM d`), lowercase, week number.
 - Sun path on/off, latitude and longitude (decimal degrees, north and east positive).
 - Seconds strip and world times on/off; the time zones as `Area/City=LABEL`, comma separated (`America/New_York=NYC, Asia/Tokyo=TYO, UTC`).
+
+**Batteries**
+- Every device seen so far, with a checkbox to show it in the panel or not. Devices stay listed (and keep your choice) while they are off.
+- Show new devices automatically, percentage next to each ring, low-battery threshold, refresh interval.
+
+Where the levels come from (all optional, the widget uses what it finds):
+- **UPower**: Logitech receivers, Bluetooth devices, PlayStation / Switch / Xbox controllers, anything the kernel exposes as a battery.
+- **[HeadsetControl](https://github.com/Sapd/HeadsetControl)** (`headsetcontrol` package): wireless USB headsets from Corsair, SteelSeries, Logitech, HyperX… that UPower doesn't see.
+- **Steam Controller (2026)** wireless puck: its battery report is read from the HID device, read-only, so Steam Input is never disturbed.
+
+8BitDo controllers in X-input mode don't report their battery to Linux at all.
 
 **Player**
 - Title, and the player switcher shown when several players run (`auto` follows the one that's playing).

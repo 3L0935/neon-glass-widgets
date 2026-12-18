@@ -1,0 +1,73 @@
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.kcmutils as KCM
+
+KCM.SimpleKCM {
+    id: page
+    property var cfg_hiddenDevices: []
+    property string cfg_knownDevices: "{}"
+    property alias cfg_showNewDevices: showNew.checked
+    property alias cfg_lowThreshold: low.value
+    property alias cfg_interval: interval.value
+    property alias cfg_showPercent: pct.checked
+
+    readonly property var known: { try { return JSON.parse(cfg_knownDevices || "{}") } catch (e) { return {} } }
+    readonly property var ids: Object.keys(known).sort((a, b) => known[a].name.localeCompare(known[b].name))
+
+    function setShown(id, show) {
+        const h = (cfg_hiddenDevices || []).filter(x => x !== id)
+        if (!show) h.push(id)
+        cfg_hiddenDevices = h
+    }
+
+    Kirigami.FormLayout {
+        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Detected devices") }
+
+        QQC2.Label {
+            visible: page.ids.length === 0
+            text: i18n("None yet: turn a wireless device on and it shows up here. Devices stay listed while they are off.")
+            opacity: 0.7
+        }
+        Repeater {
+            model: page.ids
+            RowLayout {
+                required property string modelData
+                Kirigami.FormData.label: ({ "mouse": i18n("Mouse:"), "keyboard": i18n("Keyboard:"), "headset": i18n("Headset:"),
+                                            "headphones": i18n("Headset:"), "gaming-input": i18n("Controller:") })[page.known[modelData].kind] || i18n("Device:")
+                QQC2.CheckBox {
+                    text: page.known[modelData].name
+                    checked: (page.cfg_hiddenDevices || []).indexOf(modelData) < 0
+                    onToggled: page.setShown(modelData, checked)
+                }
+            }
+        }
+
+        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Behavior") }
+        QQC2.CheckBox {
+            id: showNew
+            Kirigami.FormData.label: i18n("New devices:")
+            text: i18n("Show them automatically")
+        }
+        QQC2.CheckBox {
+            id: pct
+            Kirigami.FormData.label: i18n("Panel:")
+            text: i18n("Percentage next to each ring")
+        }
+        QQC2.SpinBox {
+            id: low
+            Kirigami.FormData.label: i18n("Low battery below:")
+            from: 5; to: 50; stepSize: 5
+            textFromValue: v => v + " %"
+            valueFromText: t => parseInt(t)
+        }
+        QQC2.SpinBox {
+            id: interval
+            Kirigami.FormData.label: i18n("Refresh every:")
+            from: 15; to: 600; stepSize: 15
+            textFromValue: v => v + " s"
+            valueFromText: t => parseInt(t)
+        }
+    }
+}
