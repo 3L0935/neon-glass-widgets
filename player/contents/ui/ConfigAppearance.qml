@@ -5,10 +5,14 @@ import QtQuick.Dialogs
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
 import org.kde.kquickcontrols as KQuickControls
+import "translations.js" as T
 
 // "Appearance" settings shared by every Neon Glass widget.
 KCM.SimpleKCM {
     id: page
+    // interface language, applied live to this page; the choices come from translations.js
+    property alias cfg_language: languageBox.code
+    readonly property Tr l10n: Tr { language: cfg_language }
 
     property alias cfg_accentColor: accent.color
     property alias cfg_secondaryColor: secondary.color
@@ -36,56 +40,69 @@ KCM.SimpleKCM {
     }
 
     Kirigami.FormLayout {
-        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Colors") }
-        KQuickControls.ColorButton { id: accent;    Kirigami.FormData.label: i18n("Accent:") }
-        KQuickControls.ColorButton { id: secondary; Kirigami.FormData.label: i18n("Secondary accent:") }
-        KQuickControls.ColorButton { id: tertiary;  Kirigami.FormData.label: i18n("Third accent:") }
-        KQuickControls.ColorButton { id: textColor; Kirigami.FormData.label: i18n("Text:") }
-        KQuickControls.ColorButton { id: muted;     Kirigami.FormData.label: i18n("Muted text:") }
-        KQuickControls.ColorButton { id: faint;     Kirigami.FormData.label: i18n("Faint text:") }
+        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: l10n.tr("Language") }
+        QQC2.ComboBox {
+            id: languageBox
+            property string code: ""
+            Kirigami.FormData.label: l10n.tr("Interface:")
+            readonly property var choices: [{ code: "", name: l10n.tr("System") }]
+                .concat(Object.keys(T.names).map(k => ({ code: k, name: T.names[k] })))
+            model: choices
+            textRole: "name"
+            currentIndex: Math.max(0, choices.findIndex(c => c.code === code))
+            onActivated: (i) => code = choices[i].code
+        }
+
+        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: l10n.tr("Colors") }
+        KQuickControls.ColorButton { id: accent;    Kirigami.FormData.label: l10n.tr("Accent:") }
+        KQuickControls.ColorButton { id: secondary; Kirigami.FormData.label: l10n.tr("Secondary accent:") }
+        KQuickControls.ColorButton { id: tertiary;  Kirigami.FormData.label: l10n.tr("Third accent:") }
+        KQuickControls.ColorButton { id: textColor; Kirigami.FormData.label: l10n.tr("Text:") }
+        KQuickControls.ColorButton { id: muted;     Kirigami.FormData.label: l10n.tr("Muted text:") }
+        KQuickControls.ColorButton { id: faint;     Kirigami.FormData.label: l10n.tr("Faint text:") }
         QQC2.Button {
-            text: i18n("Reset to the Neon Glass palette")
+            text: l10n.tr("Reset to the Neon Glass palette")
             icon.name: "edit-reset"
             onClicked: page.resetPalette()
         }
 
-        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Glass") }
-        KQuickControls.ColorButton { id: glass; Kirigami.FormData.label: i18n("Glass tint:") }
+        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: l10n.tr("Glass") }
+        KQuickControls.ColorButton { id: glass; Kirigami.FormData.label: l10n.tr("Glass tint:") }
         RowLayout {
-            Kirigami.FormData.label: i18n("Glass opacity:")
+            Kirigami.FormData.label: l10n.tr("Glass opacity:")
             QQC2.Slider { id: glassOpacity; from: 0; to: 1; stepSize: 0.01; Layout.preferredWidth: Kirigami.Units.gridUnit * 10 }
             QQC2.Label { text: Math.round(glassOpacity.value * 100) + " %" }
         }
-        KQuickControls.ColorButton { id: edge; Kirigami.FormData.label: i18n("Border:") }
+        KQuickControls.ColorButton { id: edge; Kirigami.FormData.label: l10n.tr("Border:") }
         RowLayout {
-            Kirigami.FormData.label: i18n("Border opacity:")
+            Kirigami.FormData.label: l10n.tr("Border opacity:")
             QQC2.Slider { id: edgeOpacity; from: 0; to: 1; stepSize: 0.01; Layout.preferredWidth: Kirigami.Units.gridUnit * 10 }
             QQC2.Label { text: Math.round(edgeOpacity.value * 100) + " %" }
         }
-        QQC2.SpinBox { id: cornerRadius; Kirigami.FormData.label: i18n("Corner radius:"); from: 0; to: 32 }
-        QQC2.SpinBox { id: labelSize; Kirigami.FormData.label: i18n("Text size:"); from: 8; to: 24 }
+        QQC2.SpinBox { id: cornerRadius; Kirigami.FormData.label: l10n.tr("Corner radius:"); from: 0; to: 32 }
+        QQC2.SpinBox { id: labelSize; Kirigami.FormData.label: l10n.tr("Text size:"); from: 8; to: 24 }
 
-        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Fonts") }
+        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: l10n.tr("Fonts") }
         QQC2.TextField {
             id: sansFont
-            Kirigami.FormData.label: i18n("Text font:")
-            placeholderText: i18n("Inter, else the system font")
+            Kirigami.FormData.label: l10n.tr("Text font:")
+            placeholderText: l10n.tr("Inter, else the system font")
         }
         QQC2.TextField {
             id: monoFont
-            Kirigami.FormData.label: i18n("Numbers font:")
-            placeholderText: i18n("JetBrains Mono, else a monospace font")
+            Kirigami.FormData.label: l10n.tr("Numbers font:")
+            placeholderText: l10n.tr("JetBrains Mono, else a monospace font")
         }
 
-        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Blur behind (desktop only)") }
+        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: l10n.tr("Blur behind (desktop only)") }
         RowLayout {
-            Kirigami.FormData.label: i18n("Image:")
+            Kirigami.FormData.label: l10n.tr("Image:")
             QQC2.TextField {
                 id: backgroundImage
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 16
-                placeholderText: i18n("None: plain translucent glass")
+                placeholderText: l10n.tr("None: plain translucent glass")
             }
-            QQC2.Button { icon.name: "document-open"; onClicked: imageDialog.open(); QQC2.ToolTip.text: i18n("Browse…"); QQC2.ToolTip.visible: hovered }
+            QQC2.Button { icon.name: "document-open"; onClicked: imageDialog.open(); QQC2.ToolTip.text: l10n.tr("Browse…"); QQC2.ToolTip.visible: hovered }
             QQC2.Button { icon.name: "edit-clear"; enabled: backgroundImage.text !== ""; onClicked: backgroundImage.text = "" }
         }
         QQC2.Label {
@@ -93,10 +110,10 @@ KCM.SimpleKCM {
             wrapMode: Text.Wrap
             font: Kirigami.Theme.smallFont
             opacity: 0.7
-            text: i18n("Widgets on the desktop can't be blurred by KWin. Pick the same image as your wallpaper (in \"Scaled and cropped\" mode) and the widget blurs it under itself.")
+            text: l10n.tr("Widgets on the desktop can't be blurred by KWin. Pick the same image as your wallpaper (in \"Scaled and cropped\" mode) and the widget blurs it under itself.")
         }
         RowLayout {
-            Kirigami.FormData.label: i18n("Blur strength:")
+            Kirigami.FormData.label: l10n.tr("Blur strength:")
             enabled: backgroundImage.text !== ""
             QQC2.Slider { id: blurAmount; from: 0; to: 1; stepSize: 0.05; Layout.preferredWidth: Kirigami.Units.gridUnit * 10 }
         }
@@ -104,8 +121,8 @@ KCM.SimpleKCM {
 
     FileDialog {
         id: imageDialog
-        title: i18n("Choose your wallpaper image")
-        nameFilters: [i18n("Images (*.png *.jpg *.jpeg *.webp *.avif)")]
+        title: l10n.tr("Choose your wallpaper image")
+        nameFilters: [l10n.tr("Images (*.png *.jpg *.jpeg *.webp *.avif)")]
         onAccepted: backgroundImage.text = selectedFile.toString().replace(/^file:\/\//, "")
     }
 }

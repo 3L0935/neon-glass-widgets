@@ -99,16 +99,16 @@ PlasmoidItem {
         return d.level <= 50 ? cViolet : cCyan
     }
     function stateText(d) {
-        return ({ "charging": i18n("charging"), "fully-charged": i18n("charged"),
-                  "discharging": i18n("on battery") })[d.state] || ""
+        return ({ "charging": pal.tr("charging"), "fully-charged": pal.tr("charged"),
+                  "discharging": pal.tr("on battery") })[d.state] || ""
     }
 
     Plasmoid.status: shown.some(d => d.level <= cfg.lowThreshold && !charging(d))
                      ? PlasmaCore.Types.NeedsAttentionStatus : PlasmaCore.Types.ActiveStatus
-    toolTipMainText: i18n("Batteries")
+    toolTipMainText: pal.tr("Batteries")
     toolTipSubText: shown.length
         ? shown.map(d => d.name + " · " + d.level + " %" + (charging(d) ? " ⚡" : "")).join("\n")
-        : (loaded ? i18n("No wireless device detected") : i18n("Reading…"))
+        : (loaded ? pal.tr("No wireless device detected") : pal.tr("Reading…"))
 
     // ---- one ring ------------------------------------------------------
     component Ring: Item {
@@ -207,10 +207,10 @@ PlasmoidItem {
 
         RowLayout {
             Layout.fillWidth: true
-            Kirigami.Heading { level: 4; text: i18n("Batteries"); Layout.fillWidth: true; color: root.cText }
+            Kirigami.Heading { level: 4; text: pal.tr("Batteries"); Layout.fillWidth: true; color: root.cText }
             PlasmaComponents3.ToolButton {
                 icon.name: "view-refresh"; display: PlasmaComponents3.AbstractButton.IconOnly
-                text: i18n("Refresh"); onClicked: root.refresh()
+                text: pal.tr("Refresh"); onClicked: root.refresh()
                 PlasmaComponents3.ToolTip.text: text; PlasmaComponents3.ToolTip.visible: hovered
             }
         }
@@ -254,14 +254,14 @@ PlasmoidItem {
                     }
                     PlasmaComponents3.Label {
                         text: row.on ? [root.stateText(row.d), row.d.source].filter(x => x).join(" · ")
-                                     : i18n("not connected")
+                                     : pal.tr("not connected")
                         color: root.cFaint; font.pointSize: Kirigami.Theme.smallFont.pointSize
                     }
                 }
                 PlasmaComponents3.ToolButton {
                     icon.name: row.isHidden ? "view-hidden" : "view-visible"
                     display: PlasmaComponents3.AbstractButton.IconOnly
-                    text: row.isHidden ? i18n("Show in the panel") : i18n("Hide from the panel")
+                    text: row.isHidden ? pal.tr("Show in the panel") : pal.tr("Hide from the panel")
                     onClicked: root.toggleHidden(row.d.id)
                     PlasmaComponents3.ToolTip.text: text; PlasmaComponents3.ToolTip.visible: hovered
                 }
@@ -269,7 +269,7 @@ PlasmoidItem {
         }
         PlasmaComponents3.Label {
             visible: full.rows.length === 0
-            text: root.loaded ? i18n("No wireless device detected") : i18n("Reading…")
+            text: root.loaded ? pal.tr("No wireless device detected") : pal.tr("Reading…")
             color: root.cMuted
         }
     }

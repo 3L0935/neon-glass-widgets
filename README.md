@@ -34,6 +34,7 @@ To update: `git pull && ./install.sh`, then restart Plasma (`systemctl --user re
 Right click a widget → **Configure…**
 
 **Appearance** (same page on every widget)
+- **Language**: System (default), English, Français, Español, Deutsch, Italiano or Português, for the text of the widget and of its settings. Only the tab names of the settings window and the widget names in "Add Widgets" stay in the system language (Plasma draws those).
 - **Colors**: accent, secondary and third accents, and three text shades. There's a button to go back to the default palette.
 - **Glass**: tint, opacity, border color and opacity, corner radius.
 - **Fonts**: text font and numbers font. They default to Inter and JetBrains Mono when installed, else to your system fonts.
@@ -136,3 +137,7 @@ tools/sync-shared.sh && ./install.sh
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Translations
+
+All the text lives in `shared/translations.js`, keyed by the English text. To add a language, copy one block, rename it with the language code (`nl`, `pl`, `ja`…), translate the values, add its name to `names`, run `tools/sync-shared.sh` and open a pull request. A string you leave out just shows in English.

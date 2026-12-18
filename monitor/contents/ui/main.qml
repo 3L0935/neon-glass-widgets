@@ -61,7 +61,7 @@ PlasmoidItem {
     function fmtUptime(s) {
         s = Math.floor(num(s))
         const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60)
-        return "up " + (d > 0 ? d + "d " + h + "h" : h + "h " + (m < 10 ? "0" : "") + m + "m")
+        return pal.tr("up") + " " + (d > 0 ? d + "d " + h + "h" : h + "h " + (m < 10 ? "0" : "") + m + "m")
     }
 
     Timer {
@@ -147,7 +147,7 @@ PlasmoidItem {
                     RowLayout {
                         Layout.fillWidth: true
                         Text {
-                            text: "LOAD · " + root.historyLength + "s · 0–" + Math.round(root.scaleTarget) + "%"
+                            text: pal.tr("LOAD") + " · " + root.historyLength + "s · 0–" + Math.round(root.scaleTarget) + "%"
                             color: pal.faint; font { family: pal.mono; pixelSize: 10 * pal.ts; letterSpacing: 1.4 }
                         }
                         Item { Layout.fillWidth: true }

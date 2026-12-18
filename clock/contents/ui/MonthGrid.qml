@@ -75,7 +75,7 @@ Item {
                     topPadding: 10 * pal.ts
                     spacing: 8 * pal.ts
                     Repeater {
-                        model: [{ t: "‹", n: -1 }, { t: "today", n: 0 }, { t: "›", n: 1 }]
+                        model: [{ t: "‹", n: -1 }, { t: pal.tr("today"), n: 0 }, { t: "›", n: 1 }]
                         Rectangle {
                             required property var modelData
                             width: lbl.implicitWidth + 16 * pal.ts
@@ -112,7 +112,7 @@ Item {
             Text {
                 Layout.preferredWidth: grid.cell; Layout.preferredHeight: grid.cell
                 horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                text: "wk"; color: pal.faint
+                text: pal.tr("wk"); color: pal.faint
                 font { family: pal.mono; pixelSize: 10.5 * pal.ts }
             }
             Repeater {

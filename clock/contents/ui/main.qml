@@ -13,7 +13,8 @@ PlasmoidItem {
     readonly property var cfg: Plasmoid.configuration
     property NeonPalette pal: NeonPalette { cfg: Plasmoid.configuration }
 
-    readonly property var loc: cfg.locale ? Qt.locale(cfg.locale) : Qt.locale()
+    // dates: their own language setting, else the widget language, else the system
+    readonly property var loc: cfg.locale ? Qt.locale(cfg.locale) : (cfg.language ? Qt.locale(cfg.language) : Qt.locale())
     readonly property string digits: cfg.digitsFont || pal.mono
 
     property date now: new Date()
@@ -111,9 +112,9 @@ PlasmoidItem {
         return cfg.lowercaseDate ? s.toLowerCase() : s
     }
     readonly property string sunLabel: {
-        if (sun.set <= sun.rise) return "polar night"
-        if (sun.set - sun.rise >= 24) return "midnight sun"
-        return isDay ? "daylight " + Math.round((hourF - sun.rise) / (sun.set - sun.rise) * 100) + "%" : "night"
+        if (sun.set <= sun.rise) return pal.tr("polar night")
+        if (sun.set - sun.rise >= 24) return pal.tr("midnight sun")
+        return isDay ? pal.tr("daylight") + " " + Math.round((hourF - sun.rise) / (sun.set - sun.rise) * 100) + "%" : pal.tr("night")
     }
 
     fullRepresentation: Item {
@@ -222,7 +223,7 @@ PlasmoidItem {
                         Text {
                             anchors.right: parent.right
                             visible: root.cfg.showWeekDay
-                            text: "week " + root.isoWeek(root.now)
+                            text: pal.tr("week") + " " + root.isoWeek(root.now)
                             color: pal.faint
                             font { family: pal.mono; pixelSize: 12.5 * pal.ts }
                         }

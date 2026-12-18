@@ -80,7 +80,7 @@ Item {
 
                     Text {
                         Layout.fillWidth: true
-                        text: root.has ? root.title : "Nothing playing"
+                        text: root.has ? root.title : card.pal.tr("Nothing playing")
                         color: root.has ? card.pal.text : card.pal.muted
                         wrapMode: Text.Wrap; elide: Text.ElideRight; maximumLineCount: 2
                         lineHeight: 1.05
@@ -89,7 +89,7 @@ Item {
                     Text {
                         Layout.fillWidth: true
                         Layout.topMargin: 2 * card.s
-                        text: root.has ? root.artist : (card.mcRow ? (root.canStartCli && !root.loading ? "▶ to start music-cli, or pick a playlist ↓" : "pick a playlist below ↓") : "start something in a music app")
+                        text: root.has ? root.artist : (card.mcRow ? (root.canStartCli && !root.loading ? card.pal.tr("▶ to start music-cli, or pick a playlist ↓") : card.pal.tr("pick a playlist below ↓")) : card.pal.tr("start something in a music app"))
                         color: card.pal.muted
                         elide: Text.ElideRight; maximumLineCount: 1
                         font { family: card.pal.sans; pixelSize: 12.5 * card.pal.ts }
@@ -104,7 +104,7 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignHCenter
-                            text: root.loading ? "loading" + (root.loadingLabel ? " · " + root.loadingLabel : "…") : root.toast
+                            text: root.loading ? card.pal.tr("loading") + (root.loadingLabel ? " · " + root.loadingLabel : "…") : root.toast
                             color: card.pal.accent; elide: Text.ElideRight
                             opacity: (root.loading || root.toast) ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: 250 } }
@@ -121,11 +121,11 @@ Item {
                         IconButton {
                             icon: root.player && root.player.loopStatus === Mpris.LoopStatus.Track ? "media-playlist-repeat-song" : "media-playlist-repeat"
                             on: !!root.player && (root.player.loopStatus === Mpris.LoopStatus.Track || root.player.loopStatus === Mpris.LoopStatus.Playlist)
-                            tip: "Loop"
+                            tip: card.pal.tr("Loop")
                             onTap: root.cycleLoop()
                         }
-                        IconButton { visible: card.mc && root.has; icon: "media-playlist-shuffle"; tip: "Reshuffle the up-next list"; onTap: root.reshuffle() }
-                        IconButton { icon: "media-skip-backward"; tip: "Previous"; onTap: root.player && root.player.Previous() }
+                        IconButton { visible: card.mc && root.has; icon: "media-playlist-shuffle"; tip: card.pal.tr("Reshuffle the up-next list"); onTap: root.reshuffle() }
+                        IconButton { icon: "media-skip-backward"; tip: card.pal.tr("Previous"); onTap: root.player && root.player.Previous() }
                         Rectangle {
                             Layout.preferredWidth: 34 * card.s; Layout.preferredHeight: 34 * card.s
                             radius: width / 2
@@ -138,10 +138,10 @@ Item {
                             }
                             MouseArea { id: playMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.togglePlay() }
                         }
-                        IconButton { icon: "media-skip-forward"; tip: "Next"; on: root.loading; onColor: card.pal.accent; onTap: root.next() }
+                        IconButton { icon: "media-skip-forward"; tip: card.pal.tr("Next"); on: root.loading; onColor: card.pal.accent; onTap: root.next() }
                         IconButton {
                             visible: card.mc && root.has
-                            icon: "love"; tip: root.liked ? "Unlike" : "Like"
+                            icon: "love"; tip: root.liked ? card.pal.tr("Unlike") : card.pal.tr("Like")
                             on: root.liked; onColor: card.pal.accent3
                             onTap: root.like()
                         }
@@ -184,19 +184,19 @@ Item {
                 spacing: 5 * card.s
                 Text {
                     visible: card.width > 640 * card.s
-                    text: "play"; color: card.pal.faint
+                    text: card.pal.tr("play"); color: card.pal.faint
                     font { family: card.pal.mono; pixelSize: 10 * card.pal.ts; letterSpacing: 1.2 }
                 }
-                Chip { icon: "view-media-playlist"; label: "all music"; onTap: root.playShortcut("all") }
-                Chip { icon: "starred";             label: "discover";  onTap: root.playShortcut("discover") }
+                Chip { icon: "view-media-playlist"; label: card.pal.tr("all music"); onTap: root.playShortcut("all") }
+                Chip { icon: "starred";             label: card.pal.tr("discover");  onTap: root.playShortcut("discover") }
                 Chip { icon: "media-album-track";   label: "supermix";  onTap: root.playShortcut("supermix") }
-                Chip { icon: "love";                label: "likes";     onTap: root.playShortcut("liked") }
-                Chip { icon: "view-more-horizontal-symbolic"; label: "more"; onTap: { card.moreOpen = true; root.loadPlaylists() } }
+                Chip { icon: "love";                label: card.pal.tr("likes");     onTap: root.playShortcut("liked") }
+                Chip { icon: "view-more-horizontal-symbolic"; label: card.pal.tr("more"); onTap: { card.moreOpen = true; root.loadPlaylists() } }
                 Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
                 Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 14 * card.s; color: card.pal.edge }
-                Tool { icon: "view-refresh";       label: "refresh"; busy: root.refreshing; onTap: root.refreshMixes() }
+                Tool { icon: "view-refresh";       label: card.pal.tr("refresh"); busy: root.refreshing; onTap: root.refreshMixes() }
                 Tool { icon: "utilities-terminal"; label: "tui";     onTap: root.openTui() }
-                Tool { visible: card.mc; icon: "system-shutdown"; label: "quit"; onTap: root.quitCli() }
+                Tool { visible: card.mc; icon: "system-shutdown"; label: card.pal.tr("quit"); onTap: root.quitCli() }
             }
         }
 
@@ -258,7 +258,7 @@ Item {
             spacing: 4 * card.s
             visible: card.mc && root.cfg.showUpNext && root.upNext.length > 0 && upBox.fit > 0
             Text {
-                text: "up next" + (root.queueCount ? "  ·  " + root.queueCount + " queued" : "")
+                text: card.pal.tr("up next") + (root.queueCount ? "  ·  " + root.queueCount + " " + card.pal.tr("queued") : "")
                 color: card.pal.faint
                 font { family: card.pal.mono; pixelSize: 10 * card.pal.ts; letterSpacing: 1.2 }
             }
@@ -361,14 +361,14 @@ Item {
         RowLayout {
             id: head
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 * card.s }
-            IconButton { icon: "go-previous"; tip: "Back"; onTap: card.moreOpen = false }
-            Text { text: "playlists"; color: card.pal.text; font { family: card.pal.mono; pixelSize: 12 * card.pal.ts; letterSpacing: 0.6 } }
+            IconButton { icon: "go-previous"; tip: card.pal.tr("Back"); onTap: card.moreOpen = false }
+            Text { text: card.pal.tr("playlists"); color: card.pal.text; font { family: card.pal.mono; pixelSize: 12 * card.pal.ts; letterSpacing: 0.6 } }
             Text {
-                text: root.playlistsLoading ? "loading…" : root.allPlaylists.length + " in library"
+                text: root.playlistsLoading ? card.pal.tr("loading…") : root.allPlaylists.length + " " + card.pal.tr("in library")
                 color: card.pal.faint; font { family: card.pal.mono; pixelSize: 10 * card.pal.ts }
             }
             Item { Layout.fillWidth: true }
-            IconButton { icon: "window-close"; tip: "Close"; onTap: card.moreOpen = false }
+            IconButton { icon: "window-close"; tip: card.pal.tr("Close"); onTap: card.moreOpen = false }
         }
         Flickable {
             anchors { left: parent.left; right: parent.right; top: head.bottom; bottom: parent.bottom; margins: 12 * card.s; topMargin: 8 * card.s }
@@ -381,11 +381,11 @@ Item {
                 spacing: 10 * card.s
                 Repeater {
                     model: [
-                        { key: "liked",   label: "liked",             icon: "love" },
-                        { key: "mine",    label: "by genre",          icon: "view-media-playlist" },
-                        { key: "radar",   label: "radar · new music", icon: "network-wireless-hotspot" },
-                        { key: "youtube", label: "youtube mixes",     icon: "starred" },
-                        { key: "library", label: "library",           icon: "view-media-playlist" }
+                        { key: "liked",   label: card.pal.tr("liked"),             icon: "love" },
+                        { key: "mine",    label: card.pal.tr("by genre"),          icon: "view-media-playlist" },
+                        { key: "radar",   label: card.pal.tr("radar · new music"), icon: "network-wireless-hotspot" },
+                        { key: "youtube", label: card.pal.tr("youtube mixes"),     icon: "starred" },
+                        { key: "library", label: card.pal.tr("library"),           icon: "view-media-playlist" }
                     ]
                     Column {
                         id: group

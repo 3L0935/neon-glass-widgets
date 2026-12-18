@@ -22,6 +22,10 @@ QtObject {
     // text scale shared by every widget (the big numbers still follow the widget size)
     readonly property real ts: labelSize / 11.5
 
+    // interface language ("" = system), see Tr.qml / translations.js
+    readonly property Tr l10n: Tr { language: cfg.language || "" }
+    function tr(s) { return l10n.tr(s) }
+
     readonly property string sans: pick(cfg.sansFont, ["Inter", "Inter Variable"], Qt.application.font.family)
     readonly property string mono: pick(cfg.monoFont, ["JetBrains Mono", "JetBrainsMono Nerd Font", "Hack", "DejaVu Sans Mono"], "monospace")
 

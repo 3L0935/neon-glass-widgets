@@ -22,6 +22,8 @@
     </group>
     <!-- shared by every Neon Glass widget (tools/sync-shared.sh keeps the packages in sync) -->
     <group name="Appearance">
+        <!-- interface language: "" = system, else a code from translations.js -->
+        <entry name="language" type="String"><default></default></entry>
         <entry name="accentColor" type="Color"><default>#46b5e7</default></entry>
         <entry name="secondaryColor" type="Color"><default>#a55ae9</default></entry>
         <entry name="tertiaryColor" type="Color"><default>#e45ad8</default></entry>

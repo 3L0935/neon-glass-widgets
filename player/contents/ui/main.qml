@@ -137,7 +137,7 @@ PlasmoidItem {
     function loadPlaylists() { playlistsLoading = true; sh.run(helper + " playlists") }
     function refreshMixes() {
         if (refreshing) return
-        refreshing = true; say("refreshing…"); sh.run(helper + " refresh")
+        refreshing = true; say(pal.tr("refreshing…")); sh.run(helper + " refresh")
     }
     function togglePlay() {
         if (player && (has || !canStartCli)) player.PlayPause()
@@ -162,7 +162,7 @@ PlasmoidItem {
             }
             if (is("playlists")) {
                 root.playlistsLoading = false
-                try { root.allPlaylists = JSON.parse(out) } catch (e) { root.say("✗ could not list playlists") }
+                try { root.allPlaylists = JSON.parse(out) } catch (e) { root.say(pal.tr("✗ could not list playlists")) }
                 return
             }
             if (is("start")) { if (out) { root.loading = false; root.say(out) } return }

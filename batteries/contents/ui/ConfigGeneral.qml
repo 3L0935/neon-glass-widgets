@@ -6,6 +6,9 @@ import org.kde.kcmutils as KCM
 
 KCM.SimpleKCM {
     id: page
+    // read-only here: the language is chosen in Appearance
+    property string cfg_language
+    readonly property Tr l10n: Tr { language: cfg_language }
     property var cfg_hiddenDevices: []
     property string cfg_knownDevices: "{}"
     property alias cfg_showNewDevices: showNew.checked
@@ -25,19 +28,19 @@ KCM.SimpleKCM {
     Kirigami.FormLayout {
         // the automatic switch stacks labels over fields even when they fit side by side
         wideMode: width >= Kirigami.Units.gridUnit * 18
-        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Detected devices") }
+        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: l10n.tr("Detected devices") }
 
         QQC2.Label {
             visible: page.ids.length === 0
-            text: i18n("None yet: turn a wireless device on and it shows up here. Devices stay listed while they are off.")
+            text: l10n.tr("None yet: turn a wireless device on and it shows up here. Devices stay listed while they are off.")
             opacity: 0.7
         }
         Repeater {
             model: page.ids
             RowLayout {
                 required property string modelData
-                Kirigami.FormData.label: ({ "mouse": i18n("Mouse:"), "keyboard": i18n("Keyboard:"), "headset": i18n("Headset:"),
-                                            "headphones": i18n("Headset:"), "gaming-input": i18n("Controller:") })[page.known[modelData].kind] || i18n("Device:")
+                Kirigami.FormData.label: ({ "mouse": l10n.tr("Mouse:"), "keyboard": l10n.tr("Keyboard:"), "headset": l10n.tr("Headset:"),
+                                            "headphones": l10n.tr("Headset:"), "gaming-input": l10n.tr("Controller:") })[page.known[modelData].kind] || l10n.tr("Device:")
                 QQC2.CheckBox {
                     text: page.known[modelData].name
                     checked: (page.cfg_hiddenDevices || []).indexOf(modelData) < 0
@@ -46,27 +49,27 @@ KCM.SimpleKCM {
             }
         }
 
-        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Behavior") }
+        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: l10n.tr("Behavior") }
         QQC2.CheckBox {
             id: showNew
-            Kirigami.FormData.label: i18n("New devices:")
-            text: i18n("Show them automatically")
+            Kirigami.FormData.label: l10n.tr("New devices:")
+            text: l10n.tr("Show them automatically")
         }
         QQC2.CheckBox {
             id: pct
-            Kirigami.FormData.label: i18n("Panel:")
-            text: i18n("Percentage next to each ring")
+            Kirigami.FormData.label: l10n.tr("Panel:")
+            text: l10n.tr("Percentage next to each ring")
         }
         QQC2.SpinBox {
             id: low
-            Kirigami.FormData.label: i18n("Low battery below:")
+            Kirigami.FormData.label: l10n.tr("Low battery below:")
             from: 5; to: 50; stepSize: 5
             textFromValue: v => v + " %"
             valueFromText: t => parseInt(t)
         }
         QQC2.SpinBox {
             id: interval
-            Kirigami.FormData.label: i18n("Refresh every:")
+            Kirigami.FormData.label: l10n.tr("Refresh every:")
             from: 15; to: 600; stepSize: 15
             textFromValue: v => v + " s"
             valueFromText: t => parseInt(t)
