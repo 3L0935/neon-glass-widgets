@@ -23,6 +23,8 @@ KCM.SimpleKCM {
     }
 
     Kirigami.FormLayout {
+        // the automatic switch stacks labels over fields even when they fit side by side
+        wideMode: width >= Kirigami.Units.gridUnit * 18
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("Detected devices") }
 
         QQC2.Label {
